@@ -1,6 +1,10 @@
-# nginx 1.31.2-alpine3.23 (mainline), pinned by digest. Dependabot
+# nginx 1.31.10-alpine3.24 (mainline), pinned by digest. Dependabot
 # (docker ecosystem) refreshes the digest/version automatically.
-FROM nginx:1.31.2-alpine3.23@sha256:54f2a904c251d5a34adf545a72d32515a15e08418dae0266e23be2e18c66fefa
+FROM nginx:1.31.10-alpine3.24@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+
+# Pull in Alpine security fixes released after the base image was built,
+# so the deploy-time trivy gate (HIGH/CRITICAL, fixable) passes.
+RUN apk upgrade --no-cache
 
 # Copy custom nginx configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf
