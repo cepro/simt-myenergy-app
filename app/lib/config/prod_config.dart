@@ -10,5 +10,5 @@ class ProdConfig extends AppConfig {
   String get supabaseURI => "https://supabase-kong-mgf.fly.dev";
 
   @override
-  String get supabaseAnonKey => "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE4NDA4Nzk5NDUsImlhdCI6MTc1NTA5MDkwNiwiaXNzIjoic3VwYWJhc2UiLCJyb2xlIjoiYW5vbiJ9.MA8tojsiizRZ4uPDgJAC2znkLNk4j_20wzZofpx-cQc";
+  String get supabaseAnonKey => "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJleHAiOjE5NTQwNzc5OTQsImlhdCI6MTc5NjM5Nzk5NCwiaXNzIjoic3VwYWJhc2UiLCJyb2xlIjoiYW5vbiJ9.Bjl5jsmHdh2Ik-H2eN_-pZNLdNPh78rxJz8ORYQVwjQ";
 }
