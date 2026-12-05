@@ -5,7 +5,13 @@
 #   ln -sf ../../bin/pre-commit .git/hooks/pre-commit
 #   chmod +x .git/hooks/pre-commit
 
-cd "$(git rev-parse --show-toplevel)/app"
+cd "$(git rev-parse --show-toplevel)" || exit 1
+command -v gitleaks >/dev/null 2>&1 || {
+    echo "Install gitleaks v8.30.1 before committing." >&2
+    exit 1
+}
+gitleaks git --pre-commit --staged --redact || exit 1
+cd app || exit 1
 
 echo "Running dart analyze..."
 dart analyze --no-fatal-warnings

@@ -1,0 +1,5 @@
+# Owner-reviewed historical findings (2026-12-05). Each is an exact
+# fingerprint, so new leaks are still caught. Reviewed: old/local Supabase
+# JWTs (live MGF keys rotated 2026-12-04), upstream Supabase defaults,
+# retired BEC/postgres-meta values, and a 2023 Stripe test SetupIntent.
+90587cefde169f3785eefbef7d6f9465b8dafb19:experiments/stripe-link-future-payments/client/html/index.js:generic-api-key:6
