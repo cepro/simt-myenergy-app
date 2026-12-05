@@ -1,0 +1,20 @@
+title = "simt-myenergy-app secret scanning"
+
+[extend]
+useDefault = true
+
+# Keep real and historical credentials visible. Add only narrowly scoped,
+# reviewed test-fixture exceptions; never ignore entire credential files.
+
+# Reviewed public client JWT payloads with role=anon. Privileged roles remain scanned.
+[[rules]]
+id = "jwt"
+[[rules.allowlists]]
+description = "Known public anonymous client keys (exact payloads only)"
+regexes = [
+  '''^[^.]+\.eyJleHAiOjE4NDA4Nzk5NDUsImlhdCI6MTc1NTA5MDkwNiwiaXNzIjoic3VwYWJhc2UiLCJyb2xlIjoiYW5vbiJ9\.[^.]+$''',
+  '''^[^.]+\.eyJleHAiOjE5NTQwNzc5OTQsImlhdCI6MTc5NjM5Nzk5NCwiaXNzIjoic3VwYWJhc2UiLCJyb2xlIjoiYW5vbiJ9\.[^.]+$''',
+  '''^[^.]+\.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9\.[^.]+$''',
+  '''^[^.]+\.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxbHd4ZXJhc3Bwc3lsZXdlcnVrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MDY3Mzk1NTgsImV4cCI6MjAyMjMxNTU1OH0\.[^.]+$''',
+  '''^[^.]+\.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJremdyeHNzdXRjd3JhdWFhemp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE2NzY1MDgwNTgsImV4cCI6MTk5MjA4NDA1OH0\.[^.]+$''',
+]
