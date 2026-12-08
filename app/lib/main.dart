@@ -14,6 +14,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import 'flutter_flow/flutter_flow_util.dart';
 import 'package:floating_bottom_navigation_bar/floating_bottom_navigation_bar.dart';
 import 'config/environment.dart';
+import 'config/running_build.dart';
 import '/custom_code/actions/index.dart' as actions;
 import 'index.dart';
 
@@ -24,6 +25,7 @@ const String appVersion = String.fromEnvironment('APP_VERSION', defaultValue: 'u
 
 void main() async {
   Environment.initialize();
+  publishRunningBuild(appVersion);
 
   await SentryFlutter.init((options) {
     options.dsn =
