@@ -32,6 +32,15 @@
     '/assets/FontManifest.json',
   ];
 
+  // Bundles built before window.myenergyRunningVersion existed never set it.
+  // A tab can still run one under this updater: the old service worker
+  // serves the old main.dart.js for any URL it has not cached
+  // (/forgotPassword, /?utm=...), or the browser holds it as a one-year
+  // `immutable` HTTP-cache entry with no service worker left to clean up.
+  const LEGACY = 'legacy';
+  let startupRetries = 6;
+  let legacyPurged = false;
+
   let dismissedVersion = null;
 
   // "3.6.2+1203" -> 1203; null when unknown (local/dev builds).
@@ -47,10 +56,47 @@
     return `${data.version}+${data.build_number}`;
   }
 
+  // Re-download the unhashed app files, replacing stale HTTP-cache entries.
+  function purgeHttpCache() {
+    return Promise.all(
+      UNHASHED_APP_FILES.map((url) =>
+        fetch(url, { cache: 'reload' }).catch(() => {}),
+      ),
+    );
+  }
+
+  // true: the Flutter app is up but never published its version, so it is a
+  // pre-updater bundle. null: the app has not started yet.
+  async function isRunningLegacyBundle() {
+    if (window.myenergyRunningVersion !== undefined) return false;
+    if (!document.querySelector('flutter-view, flt-glass-pane')) return null;
+    // Current bundles publish the version within milliseconds of creating
+    // the view; allow a margin before concluding it is an old bundle.
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    return window.myenergyRunningVersion === undefined;
+  }
+
   async function checkForUpdates() {
+    if (window.myenergyRunningVersion === undefined) {
+      const legacy = await isRunningLegacyBundle();
+      if (legacy === null) {
+        if (startupRetries-- > 0) setTimeout(checkForUpdates, FIRST_CHECK_DELAY_MS);
+        return;
+      }
+      if (legacy && dismissedVersion !== LEGACY) {
+        console.log('[AppUpdater] Running a pre-update bundle; refreshing cached files');
+        if (!legacyPurged) {
+          legacyPurged = true;
+          await purgeHttpCache(); // so even a plain reload or next visit is fresh
+        }
+        showUpdateNotification(LEGACY);
+      }
+      return;
+    }
+
     const running = window.myenergyRunningVersion;
     const runningBuild = buildNumber(running);
-    if (runningBuild === null) return; // app not started yet, or a dev build
+    if (runningBuild === null) return; // a dev build
 
     let deployed;
     try {
@@ -75,13 +121,22 @@
     try {
       const registrations = await navigator.serviceWorker.getRegistrations();
       await Promise.all(registrations.map((r) => r.unregister()));
-      if ('caches' in window) {
-        const names = await caches.keys();
-        await Promise.all(
-          names
-            .filter((name) => name.startsWith('myenergy-'))
-            .map((name) => caches.delete(name)),
+      const deleteLegacyCaches = async () => {
+        if (!('caches' in window)) return 0;
+        const names = (await caches.keys()).filter((name) =>
+          name.startsWith('myenergy-'),
         );
+        await Promise.all(names.map((name) => caches.delete(name)));
+        return names.length;
+      };
+      const legacyCaches = await deleteLegacyCaches();
+      // This browser ran the old service worker, so its HTTP cache may hold
+      // `immutable` copies of the old bundle. Unregistering here also means
+      // the sw.js kill switch will not run, so refresh those copies now.
+      if (registrations.length > 0 || legacyCaches > 0) {
+        await purgeHttpCache();
+        // The old worker may still control this tab and re-cache responses.
+        await deleteLegacyCaches();
       }
     } catch (error) {
       console.warn('[AppUpdater] Service worker cleanup failed:', error);
