@@ -15,7 +15,7 @@ ENV=prod
 GIT_COMMIT=`getGitCommit`
 BUILD_FLUTTER_VERSION=`getFlutterVersion`
 APP_VERSION=`getAppVersion`
-NEW_BUILD_NUMBER=`incrementBuildNumber`
+NEW_BUILD_NUMBER=$(getDeployBuildNumber) || exit 1
 NEW_APP_VERSION="$APP_VERSION+$NEW_BUILD_NUMBER"
 
 THIS_PROJECT=`pwd`/`dirname $0`/..

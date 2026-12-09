@@ -2,9 +2,9 @@
 #
 # bump-version - bump the semantic version in app/pubspec.yaml
 #
-# Preserves the build number (+N suffix), which is auto-incremented on
-# every deploy by bin/build-fly and committed back to main by the
-# deploy workflow. This script only edits the file - commit and tag
+# Leaves the +N suffix alone. It is not used for deploys: bin/build-fly
+# computes the build number from the git commit count. This script only
+# edits the file - commit and tag
 # yourself (or use tag-release).
 #
 set -e
@@ -20,9 +20,8 @@ Bump the semantic version in app/pubspec.yaml.
   <X.Y.Z>      New semantic version, e.g. 3.6.0
   -h, --help   Show this help and exit
 
-The build number (+N suffix) is preserved. It auto-increments on every
-deploy via bin/build-fly and is committed back to main by the deploy
-workflow. Do not hand-edit the build number - it will be stomped.
+The +N suffix is left as is and ignored for deploys: bin/build-fly
+computes the build number from the git commit count (see library.sh).
 
 This script edits the file but does not commit. After it runs:
 
