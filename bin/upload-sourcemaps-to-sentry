@@ -25,8 +25,9 @@ if [ ! -d "$BUILD_DIR" ]; then
     exit 1
 fi
 
-# Get the release version from pubspec.yaml
-RELEASE=$(grep '^version:' $THIS_PROJECT/app/pubspec.yaml | sed -e 's/version: *//')
+# Get the release version of the last build (bin/build-fly computes the
+# build number; it is not stored in pubspec.yaml)
+RELEASE=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d["version"]+"+"+d["build_number"])' $THIS_PROJECT/build/web/version.json)
 
 if [ -z "$RELEASE" ]; then
     echo "Error: Could not determine release version from pubspec.yaml"
