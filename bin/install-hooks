@@ -7,13 +7,18 @@
 #
 set -e
 
-HOOKS_DIR="$(cd "$(dirname "$0")/.." && pwd)/.git/hooks"
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+# Hooks live in the common git dir, which is shared by all worktrees. In a
+# linked worktree .git is a file, not a directory, so ask git for the path.
+HOOKS_DIR="$(git -C "$REPO_DIR" rev-parse --path-format=absolute --git-common-dir)/hooks"
+MAIN_DIR="$(dirname "$(dirname "$HOOKS_DIR")")"
 
 for hook in pre-commit; do
     src="../../bin/$hook"
     dst="$HOOKS_DIR/$hook"
-    if [ -f "$REPO_DIR/bin/$hook" ]; then
+    # The relative link resolves against the main checkout, so every
+    # worktree runs the main checkout's copy of the hook.
+    if [ -f "$MAIN_DIR/bin/$hook" ]; then
         ln -sf "$src" "$dst"
         echo "Installed $hook hook"
     fi

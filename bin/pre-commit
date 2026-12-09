@@ -11,6 +11,21 @@ command -v gitleaks >/dev/null 2>&1 || {
     exit 1
 }
 gitleaks git --pre-commit --staged --redact || exit 1
+
+# Decide now, while git's hook environment is intact, whether Dart sources
+# are staged.
+staged_dart=0
+if git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.dart$'; then
+    staged_dart=1
+fi
+
+# Git exports GIT_DIR, GIT_INDEX_FILE etc. to hooks. From a worktree GIT_DIR
+# is an absolute path to .git/worktrees/<name>, so the git calls the
+# flutter/dart wrappers make inside the Flutter SDK checkout (to find the
+# SDK revision and version) read this repo instead, and flutter reports
+# "0.0.0-unknown". Clear them before running any Flutter tooling.
+unset $(git rev-parse --local-env-vars)
+
 cd app || exit 1
 
 echo "Running dart analyze..."
@@ -36,7 +51,7 @@ fi
 
 # Run the unit-test suite when Dart sources are staged. Skipped for
 # non-Dart commits (docs, config, ops) so those stay instant.
-if git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.dart$'; then
+if [ $staged_dart -eq 1 ]; then
     echo "Running flutter test..."
     if ! flutter test; then
         echo "Tests failed. Fix them before committing (or bypass with --no-verify)."
