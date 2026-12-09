@@ -41,9 +41,12 @@ self.addEventListener('activate', (event) => {
       const cacheNames = await caches.keys();
       await Promise.all(cacheNames.map((name) => caches.delete(name)));
 
+      // Keep activation alive until the full downloads have reached the cache.
       await Promise.all(
         UNHASHED_APP_FILES.map((url) =>
-          fetch(url, { cache: 'reload' }).catch(() => {}),
+          fetch(url, { cache: 'reload' })
+            .then((response) => response.arrayBuffer())
+            .catch(() => {}),
         ),
       );
 

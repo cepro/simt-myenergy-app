@@ -57,10 +57,13 @@
   }
 
   // Re-download the unhashed app files, replacing stale HTTP-cache entries.
+  // fetch() resolves at the headers; wait for each body before reloading.
   function purgeHttpCache() {
     return Promise.all(
       UNHASHED_APP_FILES.map((url) =>
-        fetch(url, { cache: 'reload' }).catch(() => {}),
+        fetch(url, { cache: 'reload' })
+          .then((response) => response.arrayBuffer())
+          .catch(() => {}),
       ),
     );
   }
@@ -149,11 +152,7 @@
     try {
       await removeLegacyServiceWorker();
       // Overwrite any stale HTTP-cache entries before reloading.
-      await Promise.all(
-        UNHASHED_APP_FILES.map((url) =>
-          fetch(url, { cache: 'reload' }).catch(() => {}),
-        ),
-      );
+      await purgeHttpCache();
     } finally {
       window.location.reload();
     }
