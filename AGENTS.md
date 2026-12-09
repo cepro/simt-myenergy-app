@@ -93,7 +93,6 @@ Push a git tag matching `**-wlce` or `**-hmce` to trigger the deploy workflow (`
 1. Build the Flutter app via `bin/build-fly <env>`
 2. Build a Docker image
 3. Deploy to Fly.io via `flyctl deploy`
-4. Commit the incremented build number back to `main`
 
 - Tags ending in `-wlce` deploy to Waterlilies Community Energy
 - Tags ending in `-hmce` deploy to Hazelmead Community Energy
@@ -103,7 +102,7 @@ A separate `build.yml` workflow runs `bin/build-fly hmce` on every push as a CI 
 The `bin/build-fly` script:
 - Creates a temporary build directory
 - Applies environment-specific patches
-- Increments build number
+- Computes the build number: `1000 + git rev-list --count HEAD` (needs full history, so CI checks out with `fetch-depth: 0`)
 - Runs `flutter build web` with source maps
 - Injects build number into script hrefs for cache busting
 - Copies build artifacts to `build/web/` for Docker deployment
@@ -113,18 +112,21 @@ The `bin/build-fly` script:
 Two scripts manage the version lifecycle before pushing the deploy tag:
 
 ```bash
-bin/bump-version <X.Y.Z>                              # Edit app/pubspec.yaml to <X.Y.Z>+<current_build>
+bin/bump-version <X.Y.Z>                              # Edit app/pubspec.yaml to <X.Y.Z>+<existing suffix>
 bin/tag-release <X.Y.Z> [-wlce|-hmce|-both]           # Tag and push to trigger deploy
 ```
 
-`pubspec.yaml` holds `version: X.Y.Z+NNNN`. The `+NNNN` build number is **auto-incremented** by `bin/build-fly` on every deploy and committed back to `main` by the deploy workflow — never hand-edit it. The semantic `X.Y.Z` is what you control.
+`pubspec.yaml` holds `version: X.Y.Z+NNNN`. The semantic `X.Y.Z` is what you control. The `+NNNN` suffix is **not used for deploys**: `bin/build-fly` sets the build number to `1000 + git rev-list --count HEAD` (`getDeployBuildNumber` in `bin/library.sh`). Releases are tagged on `main` and each adds at least a bump commit, so the number increases with every release without anything being committed back (branch protection on `main` rejects direct pushes). The web app's update prompt (`app/web/app-updater.js`) only fires when the deployed build number is higher than the running one, so it must keep increasing.
 
 To cut a release:
 
 ```bash
-bin/bump-version 3.6.0             # edits app/pubspec.yaml -> 3.6.0+<current_build>
+git switch -c release/3.6.0 origin/main
+bin/bump-version 3.6.0             # edits app/pubspec.yaml -> 3.6.0+<existing suffix>
 git add app/pubspec.yaml
 git commit -m "bump to 3.6.0"
+git push -u origin release/3.6.0   # open a PR and merge it (main only accepts PRs)
+git switch main && git pull --ff-only
 bin/tag-release 3.6.0 -both        # creates and pushes 3.6.0-wlce and 3.6.0-hmce
 ```
 

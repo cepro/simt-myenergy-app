@@ -20,10 +20,14 @@ jobs:
       name: ${{ inputs.environment }}
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          # Full history: bin/build-fly derives the build number from the
+          # commit count.
+          fetch-depth: 0
 
       - name: Read Flutter version
         id: flutter-version
@@ -74,27 +78,7 @@ jobs:
         with:
           version: 0.4.61
 
-      - name: Get Project version
-        id: project-version
-        run: |
-          PROJECT_VERSION=$(grep '^version:' app/pubspec.yaml | sed -e 's/version: *//')
-          echo "PROJECT_VERSION=${PROJECT_VERSION}" >> $GITHUB_ENV
-
       - name: Deploy to Fly.io
         run: flyctl deploy --config ${{ inputs.fly_config }} --local-only --image myenergy:${GITHUB_REF_NAME}
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-
-      - name: Switch to main branch for commit
-        run: |
-          git stash
-          git fetch origin main
-          git checkout main
-          git stash pop
-
-      - name: Commit version file
-        uses: stefanzweifel/git-auto-commit-action@4a55954c782fc1ea30b9056cd3e7a2b40ca8887d # v7.2.0
-        with:
-          commit_message: 'github action: build number incremented'
-          file_pattern: 'app/pubspec.yaml'
-          branch: main
