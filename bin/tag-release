@@ -40,8 +40,8 @@ Prerequisites (checked by this script):
   - You are on the main branch
 
 Each pushed tag triggers .github/workflows/deploy.yml, which runs
-bin/build-fly <env> and deploys to Fly.io. The build number in
-app/pubspec.yaml is auto-incremented and committed back to main.
+bin/build-fly <env> and deploys to Fly.io. The build number is computed
+from the git commit count (see library.sh); nothing is committed back.
 EOF
 }
 
