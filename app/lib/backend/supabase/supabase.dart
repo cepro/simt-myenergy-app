@@ -18,7 +18,7 @@ class SupaFlow {
         headers: {
           'X-Client-Info': 'flutterflow',
         },
-        anonKey: _kSupabaseAnonKey,
+        publishableKey: _kSupabaseAnonKey,
         debug: false,
         authOptions:
             const FlutterAuthClientOptions(authFlowType: AuthFlowType.implicit),
