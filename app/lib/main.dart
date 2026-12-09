@@ -18,18 +18,28 @@ import 'config/running_build.dart';
 import '/custom_code/actions/index.dart' as actions;
 import 'index.dart';
 
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, kReleaseMode;
 
 // Release version passed at build time via --dart-define
 const String appVersion = String.fromEnvironment('APP_VERSION', defaultValue: 'unknown');
+
+const String _sentryDsn =
+    'https://b378c6db98e5c54511fc29154355f563@o4506409083994112.ingest.sentry.io/4506409085042688';
+
+// Only report to Sentry from live deploy builds: bin/build-fly builds with
+// ENV=prod in release mode and always sets APP_VERSION. Local runs, dev
+// builds and ad-hoc test builds send nothing (an empty DSN disables the SDK;
+// the app still runs normally).
+bool get _sentryEnabled =>
+    kReleaseMode && Environment.config.env == 'prod' && appVersion != 'unknown';
 
 void main() async {
   Environment.initialize();
   publishRunningBuild(appVersion);
 
   await SentryFlutter.init((options) {
-    options.dsn =
-        'https://b378c6db98e5c54511fc29154355f563@o4506409083994112.ingest.sentry.io/4506409085042688';
+    options.dsn = _sentryEnabled ? _sentryDsn : '';
+    options.environment = 'production';
     // Set tracesSampleRate to 1.0 to capture 100% of transactions for performance monitoring.
     // We recommend adjusting this value in production.
     options.tracesSampleRate = 1.0;
