@@ -83,12 +83,13 @@ Future<String> buildMonthlyCostsChartUrl(
       heatActual.add(0.0);
       heatForecast.add(cost.heat);
     } else {
-      // Past data - actual
-      standingActual.add(cost.microgridStandingCharge);
+      // Past data - actual: what the customer was charged, matching the
+      // "Your Charge" figures in the costs table
+      standingActual.add(cost.standingCharge);
       standingForecast.add(0.0);
-      powerActual.add(cost.microgridPower);
+      powerActual.add(cost.power);
       powerForecast.add(0.0);
-      heatActual.add(cost.microgridHeat);
+      heatActual.add(cost.heat);
       heatForecast.add(0.0);
     }
   }
