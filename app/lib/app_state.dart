@@ -6,6 +6,7 @@ import '/backend/schema/enums/enums.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'flutter_flow/flutter_flow_util.dart';
 import '/auth/jwt_expiry.dart';
+import '/auth/impersonation_write_guard.dart';
 
 class FFAppState extends ChangeNotifier {
   static FFAppState _instance = FFAppState._internal();
@@ -548,6 +549,13 @@ class FFAppState extends ChangeNotifier {
 
   String _impersonationToken = '';
   DateTime? _impersonationTokenExpiry;
+  final _impersonationWriteGuard = ImpersonationWriteGuard();
+
+  bool get impersonationWritesBlocked =>
+      _impersonationWriteGuard.blocksWrite(() => impersonationToken);
+
+  void completeImpersonationRecovery() =>
+      _impersonationWriteGuard.completeRecovery();
 
   /// The active impersonation JWT, or '' when not impersonating.
   ///
@@ -575,6 +583,7 @@ class FFAppState extends ChangeNotifier {
   }
 
   void _expireImpersonation({bool notify = true}) {
+    _impersonationWriteGuard.beginRecovery();
     print('impersonation token expired; ending impersonation');
     _impersonationToken = '';
     _impersonationTokenExpiry = null;

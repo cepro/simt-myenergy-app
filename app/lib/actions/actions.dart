@@ -283,6 +283,7 @@ Future clearAppState(BuildContext context) async {
   FFAppState().pendingPayments = [];
   FFAppState().accountsForCurrentProperty = [];
   FFAppState().lastPendingPaymentsLoad = functions.twoThousandDateTime();
+  FFAppState().completeImpersonationRecovery();
 }
 
 Future ceproUserOnly(BuildContext context) async {
@@ -296,14 +297,14 @@ Future ceproUserOnly(BuildContext context) async {
 }
 
 Future checkAndBlockWriteableAPICall(BuildContext context) async {
-  if (FFAppState().impersonationToken == '') {
+  if (!FFAppState().impersonationWritesBlocked) {
     return;
   }
 
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: Text(
-        'Blocked write API call in Impersonation mode.',
+        'Writes are blocked while impersonating or restoring your account.',
         style: TextStyle(
           color: FlutterFlowTheme.of(context).primaryText,
         ),
@@ -638,6 +639,7 @@ Future stopImpersonation(BuildContext context) async {
     FFAppState().update(() {});
     if (FFAppState().properties.length > 1) {
       context.pushNamed(PropertySelectionPageWidget.routeName);
+      FFAppState().completeImpersonationRecovery();
 
       return;
     } else {
@@ -645,6 +647,7 @@ Future stopImpersonation(BuildContext context) async {
         context,
         propertyId: FFAppState().properties.firstOrNull?.id,
       );
+      FFAppState().completeImpersonationRecovery();
       return;
     }
   } else {
