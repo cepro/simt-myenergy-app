@@ -4,9 +4,11 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/actions/actions.dart' as action_blocks;
 import '/index.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'property_table_model.dart';
+import 'occupier_impersonation_core.dart';
 export 'property_table_model.dart';
 
 class PropertyTableWidget extends StatefulWidget {
@@ -138,150 +140,140 @@ class _PropertyTableWidgetState extends State<PropertyTableWidget> {
                       ),
                     ],
                     dataRowBuilder: (propertiesItem, propertiesIndex, selected,
-                            onSelectChanged) =>
-                        DataRow(
-                      color: WidgetStateProperty.all(
-                        propertiesIndex % 2 == 0
-                            ? FlutterFlowTheme.of(context).secondaryBackground
-                            : FlutterFlowTheme.of(context).primaryBackground,
-                      ),
-                      cells: [
-                        Text(
-                          propertiesItem.plot,
-                          style: FlutterFlowTheme.of(context)
-                              .bodyMedium
-                              .override(
-                                fontFamily: FlutterFlowTheme.of(context)
-                                    .bodyMediumFamily,
-                                letterSpacing: 0.0,
-                                useGoogleFonts: !FlutterFlowTheme.of(context)
-                                    .bodyMediumIsCustom,
-                              ),
+                        onSelectChanged) {
+                      // null when there is no impersonable occupier (none
+                      // present, empty email, or the same person as the owner).
+                      final occupierEmail = occupierImpersonationEmailForRoles(
+                            propertiesItem.ownerEmail,
+                            propertiesItem.customerRoles
+                                .map((r) => (email: r.email, role: r.role)),
+                          ) ??
+                          '';
+                      return DataRow(
+                        color: WidgetStateProperty.all(
+                          propertiesIndex % 2 == 0
+                              ? FlutterFlowTheme.of(context).secondaryBackground
+                              : FlutterFlowTheme.of(context).primaryBackground,
                         ),
-                        Text(
-                          propertiesItem.description,
-                          style: FlutterFlowTheme.of(context)
-                              .bodyMedium
-                              .override(
-                                fontFamily: FlutterFlowTheme.of(context)
-                                    .bodyMediumFamily,
-                                letterSpacing: 0.0,
-                                useGoogleFonts: !FlutterFlowTheme.of(context)
-                                    .bodyMediumIsCustom,
-                              ),
-                        ),
-                        Visibility(
-                          visible: propertiesItem.ownerEmail != '',
-                          child: InkWell(
-                            splashColor: Colors.transparent,
-                            focusColor: Colors.transparent,
-                            hoverColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            onTap: () async {
-                              var shouldSetState = false;
-                              _model.impersonateResult =
-                                  await action_blocks.impersonateCustomer(
-                                context,
-                                email: propertiesItem.ownerEmail,
-                              );
-                              shouldSetState = true;
-                              if (FFAppState().properties.length > 1) {
-                                context.pushNamed(
-                                    PropertySelectionPageWidget.routeName);
-
-                                if (shouldSetState) safeSetState(() {});
-                                return;
-                              } else {
-                                await action_blocks.changeProperty(
-                                  context,
-                                  propertyId:
-                                      FFAppState().properties.firstOrNull?.id,
-                                );
-                                if (shouldSetState) safeSetState(() {});
-                                return;
-                              }
-
-                              if (shouldSetState) safeSetState(() {});
-                            },
-                            child: Text(
-                              propertiesItem.ownerEmail,
-                              style: FlutterFlowTheme.of(context)
-                                  .bodyMedium
-                                  .override(
-                                    fontFamily: FlutterFlowTheme.of(context)
-                                        .bodyMediumFamily,
-                                    letterSpacing: 0.0,
-                                    decoration: TextDecoration.underline,
-                                    useGoogleFonts:
-                                        !FlutterFlowTheme.of(context)
-                                            .bodyMediumIsCustom,
-                                  ),
-                            ),
-                          ),
-                        ),
-                        Visibility(
-                          visible: (propertiesItem.customerRoles.length > 1) &&
-                              (propertiesItem.customerRoles
-                                      .elementAtOrNull(1)
-                                      ?.role ==
-                                  'occupier') &&
-                              (propertiesItem
-                                      .customerRoles.firstOrNull?.email !=
-                                  propertiesItem.customerRoles
-                                      .elementAtOrNull(1)
-                                      ?.email),
-                          child: InkWell(
-                            splashColor: Colors.transparent,
-                            focusColor: Colors.transparent,
-                            hoverColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            onTap: () async {
-                              await action_blocks.impersonateCustomer(
-                                context,
-                                email: valueOrDefault<String>(
-                                  propertiesItem.customerRoles
-                                      .elementAtOrNull(1)
-                                      ?.email,
-                                  'unknown',
+                        cells: [
+                          Text(
+                            propertiesItem.plot,
+                            style: FlutterFlowTheme.of(context)
+                                .bodyMedium
+                                .override(
+                                  fontFamily: FlutterFlowTheme.of(context)
+                                      .bodyMediumFamily,
+                                  letterSpacing: 0.0,
+                                  useGoogleFonts: !FlutterFlowTheme.of(context)
+                                      .bodyMediumIsCustom,
                                 ),
-                              );
-                              if (FFAppState().properties.length > 1) {
-                                context.pushNamed(
-                                    PropertySelectionPageWidget.routeName);
-
-                                return;
-                              } else {
-                                await action_blocks.changeProperty(
+                          ),
+                          Text(
+                            propertiesItem.description,
+                            style: FlutterFlowTheme.of(context)
+                                .bodyMedium
+                                .override(
+                                  fontFamily: FlutterFlowTheme.of(context)
+                                      .bodyMediumFamily,
+                                  letterSpacing: 0.0,
+                                  useGoogleFonts: !FlutterFlowTheme.of(context)
+                                      .bodyMediumIsCustom,
+                                ),
+                          ),
+                          Visibility(
+                            visible: propertiesItem.ownerEmail != '',
+                            child: InkWell(
+                              splashColor: Colors.transparent,
+                              focusColor: Colors.transparent,
+                              hoverColor: Colors.transparent,
+                              highlightColor: Colors.transparent,
+                              onTap: () async {
+                                var shouldSetState = false;
+                                _model.impersonateResult =
+                                    await action_blocks.impersonateCustomer(
                                   context,
-                                  propertyId:
-                                      FFAppState().properties.firstOrNull?.id,
+                                  email: propertiesItem.ownerEmail,
                                 );
-                                return;
-                              }
-                            },
-                            child: Text(
-                              valueOrDefault<String>(
-                                propertiesItem.customerRoles
-                                    .elementAtOrNull(1)
-                                    ?.email,
-                                'unknown',
+                                shouldSetState = true;
+                                if (FFAppState().properties.length > 1) {
+                                  context.pushNamed(
+                                      PropertySelectionPageWidget.routeName);
+
+                                  if (shouldSetState) safeSetState(() {});
+                                  return;
+                                } else {
+                                  await action_blocks.changeProperty(
+                                    context,
+                                    propertyId:
+                                        FFAppState().properties.firstOrNull?.id,
+                                  );
+                                  if (shouldSetState) safeSetState(() {});
+                                  return;
+                                }
+
+                                if (shouldSetState) safeSetState(() {});
+                              },
+                              child: Text(
+                                propertiesItem.ownerEmail,
+                                style: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .override(
+                                      fontFamily: FlutterFlowTheme.of(context)
+                                          .bodyMediumFamily,
+                                      letterSpacing: 0.0,
+                                      decoration: TextDecoration.underline,
+                                      useGoogleFonts:
+                                          !FlutterFlowTheme.of(context)
+                                              .bodyMediumIsCustom,
+                                    ),
                               ),
-                              style: FlutterFlowTheme.of(context)
-                                  .bodyMedium
-                                  .override(
-                                    fontFamily: FlutterFlowTheme.of(context)
-                                        .bodyMediumFamily,
-                                    letterSpacing: 0.0,
-                                    decoration: TextDecoration.underline,
-                                    useGoogleFonts:
-                                        !FlutterFlowTheme.of(context)
-                                            .bodyMediumIsCustom,
-                                  ),
                             ),
                           ),
-                        ),
-                      ].map((c) => DataCell(c)).toList(),
-                    ),
+                          Visibility(
+                            visible: occupierEmail.isNotEmpty,
+                            child: InkWell(
+                              splashColor: Colors.transparent,
+                              focusColor: Colors.transparent,
+                              hoverColor: Colors.transparent,
+                              highlightColor: Colors.transparent,
+                              onTap: () async {
+                                await action_blocks.impersonateCustomer(
+                                  context,
+                                  email: occupierEmail,
+                                );
+                                if (FFAppState().properties.length > 1) {
+                                  context.pushNamed(
+                                      PropertySelectionPageWidget.routeName);
+
+                                  return;
+                                } else {
+                                  await action_blocks.changeProperty(
+                                    context,
+                                    propertyId:
+                                        FFAppState().properties.firstOrNull?.id,
+                                  );
+                                  return;
+                                }
+                              },
+                              child: Text(
+                                occupierEmail,
+                                style: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .override(
+                                      fontFamily: FlutterFlowTheme.of(context)
+                                          .bodyMediumFamily,
+                                      letterSpacing: 0.0,
+                                      decoration: TextDecoration.underline,
+                                      useGoogleFonts:
+                                          !FlutterFlowTheme.of(context)
+                                              .bodyMediumIsCustom,
+                                    ),
+                              ),
+                            ),
+                          ),
+                        ].map((c) => DataCell(c)).toList(),
+                      );
+                    },
                     paginated: true,
                     selectable: false,
                     hidePaginator: false,
