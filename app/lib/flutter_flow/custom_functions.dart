@@ -356,10 +356,11 @@ DateTime twoThousandDateTime() {
 }
 
 SupplyTariffStruct? supplyTariffCurrent(TariffsStruct tariffs) {
-  // use List.of to clone and avoid modifying the List in place
-  List<SupplyTariffStruct> customerTariffs = List.of(tariffs.customerTariffs);
-  customerTariffs.sort((a, b) => b.periodStart!.compareTo(a.periodStart!));
-  return customerTariffs.isNotEmpty ? customerTariffs[0] : null;
+  // The tariff in force now: the latest one whose periodStart is not in the
+  // future. Future tariffs are loaded ahead of time (so they can be pushed to
+  // the meters) and must not be shown until they start.
+  // use List.of to clone as tariffForDate sorts the List in place
+  return tariffForDate(List.of(tariffs.customerTariffs), DateTime.now());
 }
 
 String? bucketNameFromEsco(String esco) {
