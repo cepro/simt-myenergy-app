@@ -16,6 +16,7 @@ import 'package:floating_bottom_navigation_bar/floating_bottom_navigation_bar.da
 import 'config/environment.dart';
 import 'config/running_build.dart';
 import '/custom_code/actions/index.dart' as actions;
+import '/actions/actions.dart' as action_blocks;
 import 'index.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode, kReleaseMode;
@@ -143,9 +144,14 @@ class _MyAppState extends State<MyApp> {
 
     _appStateNotifier = AppStateNotifier.instance;
     _router = createRouter(_appStateNotifier);
+    FFAppState().onImpersonationExpired = () {
+      _resetAfterImpersonationExpiry = true;
+      _maybeResetAfterImpersonationExpiry();
+    };
     userStream = myEnergySupabaseUserStream()
       ..listen((user) {
         _appStateNotifier.update(user);
+        _maybeResetAfterImpersonationExpiry();
         // Only stop showing splash image after we have user state
         if (!_appStateNotifier.showSplashImage) {
           // Splash image already stopped
@@ -154,6 +160,25 @@ class _MyAppState extends State<MyApp> {
         }
       });
     jwtTokenStream.listen((_) {});
+  }
+
+  // Set when an expired impersonation token was dropped. The app state
+  // still holds the impersonated customer's data, so once we have a
+  // logged-in user and a navigator, run the normal stop-impersonation
+  // flow to reload the real user's details.
+  bool _resetAfterImpersonationExpiry = false;
+
+  void _maybeResetAfterImpersonationExpiry() {
+    if (!_resetAfterImpersonationExpiry || !_appStateNotifier.loggedIn) {
+      return;
+    }
+    _resetAfterImpersonationExpiry = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = appNavigatorKey.currentContext;
+      if (ctx == null || !ctx.mounted) return;
+      action_blocks.stopImpersonation(ctx);
+    });
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   void setThemeMode(ThemeMode mode) => safeSetState(() {

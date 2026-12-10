@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '/backend/schema/structs/index.dart';
 import '/backend/schema/enums/enums.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'flutter_flow/flutter_flow_util.dart';
+import '/auth/jwt_expiry.dart';
+import '/auth/impersonation_write_guard.dart';
 
 class FFAppState extends ChangeNotifier {
   static FFAppState _instance = FFAppState._internal();
@@ -192,6 +196,17 @@ class FFAppState extends ChangeNotifier {
     _safeInit(() {
       _impersonationPhone =
           prefs.getString('ff_impersonationPhone') ?? _impersonationPhone;
+    });
+    _safeInit(() {
+      // An impersonation token persisted from an earlier session may
+      // have expired (they are short-lived). Drop it now so we fall
+      // back to the user's own Supabase session instead of sending a
+      // token the accounts service will reject with 401.
+      _impersonationTokenExpiry = jwtExpiry(_impersonationToken);
+      if (_impersonationToken.isNotEmpty &&
+          isJwtExpiryPassed(_impersonationTokenExpiry)) {
+        _expireImpersonation(notify: false);
+      }
     });
     _safeInit(() {
       if (prefs.containsKey('ff_solarInstallations')) {
@@ -533,14 +548,84 @@ class FFAppState extends ChangeNotifier {
   }
 
   String _impersonationToken = '';
-  String get impersonationToken => _impersonationToken;
+  DateTime? _impersonationTokenExpiry;
+  final _impersonationWriteGuard = ImpersonationWriteGuard();
+
+  bool get impersonationWritesBlocked =>
+      _impersonationWriteGuard.blocksWrite(() => impersonationToken);
+
+  void completeImpersonationRecovery() =>
+      _impersonationWriteGuard.completeRecovery();
+
+  /// The active impersonation JWT, or '' when not impersonating.
+  ///
+  /// If the token has expired (e.g. a tab left open past its 1-day
+  /// lifetime), impersonation is ended on the next read of the token,
+  /// email or phone: token, email and phone are cleared and
+  /// listeners notified, so every caller falls back to the user's own
+  /// session rather than sending a token that will 401.
+  String get impersonationToken {
+    _checkImpersonationExpiry();
+    return _impersonationToken;
+  }
+
+  void _checkImpersonationExpiry() {
+    if (_impersonationToken.isNotEmpty &&
+        isJwtExpiryPassed(_impersonationTokenExpiry)) {
+      _expireImpersonation();
+    }
+  }
+
   set impersonationToken(String value) {
     _impersonationToken = value;
+    _impersonationTokenExpiry = jwtExpiry(value);
     prefs.setString('ff_impersonationToken', value);
   }
 
+  void _expireImpersonation({bool notify = true}) {
+    _impersonationWriteGuard.beginRecovery();
+    print('impersonation token expired; ending impersonation');
+    _impersonationToken = '';
+    _impersonationTokenExpiry = null;
+    _impersonationEmail = '';
+    _impersonationPhone = '';
+    prefs.remove('ff_impersonationToken');
+    prefs.remove('ff_impersonationEmail');
+    prefs.remove('ff_impersonationPhone');
+    // The rest of the app state (customer, accounts, isCeproUser, ...)
+    // still belongs to the impersonated customer. Ask the app to reload
+    // it for the real user; see `onImpersonationExpired` in main.dart.
+    _impersonationExpiryPending = true;
+    // Deferred: this can run from a getter during a widget build.
+    if (notify) scheduleMicrotask(notifyListeners);
+    _dispatchImpersonationExpired();
+  }
+
+  VoidCallback? _onImpersonationExpired;
+  bool _impersonationExpiryPending = false;
+
+  /// Called (once, from a microtask) after an expired impersonation
+  /// token has been dropped. If it expired before a handler was
+  /// registered (e.g. while loading persisted state at startup), the
+  /// handler fires as soon as it is set.
+  set onImpersonationExpired(VoidCallback? handler) {
+    _onImpersonationExpired = handler;
+    _dispatchImpersonationExpired();
+  }
+
+  void _dispatchImpersonationExpired() {
+    final handler = _onImpersonationExpired;
+    if (handler == null || !_impersonationExpiryPending) return;
+    _impersonationExpiryPending = false;
+    scheduleMicrotask(handler);
+  }
+
   String _impersonationEmail = '';
-  String get impersonationEmail => _impersonationEmail;
+  String get impersonationEmail {
+    _checkImpersonationExpiry();
+    return _impersonationEmail;
+  }
+
   set impersonationEmail(String value) {
     _impersonationEmail = value;
     prefs.setString('ff_impersonationEmail', value);
@@ -633,7 +718,11 @@ class FFAppState extends ChangeNotifier {
   }
 
   String _impersonationPhone = '';
-  String get impersonationPhone => _impersonationPhone;
+  String get impersonationPhone {
+    _checkImpersonationExpiry();
+    return _impersonationPhone;
+  }
+
   set impersonationPhone(String value) {
     _impersonationPhone = value;
     prefs.setString('ff_impersonationPhone', value);
