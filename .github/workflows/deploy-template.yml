@@ -54,7 +54,7 @@ jobs:
       # packages + the Dart runtime — the surface pubspec.lock can't see.
       # Uploaded as a workflow artifact (no GitHub Release; see plan Phase 4).
       - name: Generate image SBOM with syft
-        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           image: myenergy:${{ github.ref_name }}
           format: spdx-json
