@@ -14,3 +14,10 @@ String supportEmailFor(EscoCodeEnum esco) {
       return 'hello@simtricity.ai';
   }
 }
+
+/// Shown on the Register tab when an account could not be created.
+String registrationFailureMessageFor(EscoCodeEnum esco) =>
+    'Registration failure, try again or contact support at '
+    '${supportEmailFor(esco)}.\n\n'
+    'NOTE: if you received an invite by email you must use that email on '
+    'register.';

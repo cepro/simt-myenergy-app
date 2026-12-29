@@ -132,6 +132,9 @@ bool escoInEscosList(
 
 String supportEmail(EscoCodeEnum esco) => supportEmailFor(esco);
 
+String registrationFailureMessage(EscoCodeEnum esco) =>
+    registrationFailureMessageFor(esco);
+
 String newLineChar() {
   return "\n";
 }
