@@ -675,8 +675,7 @@ class _LoginPageWidgetState extends State<LoginPageWidget>
                                                               milliseconds: 500,
                                                             ),
                                                           );
-                                                          if (loggedIn ==
-                                                              true) {
+                                                          if (user != null) {
                                                             await Future.wait([
                                                               Future(() async {
                                                                 _model.getAccountsFromSigninResult =
@@ -1444,6 +1443,10 @@ class _LoginPageWidgetState extends State<LoginPageWidget>
                                                           return;
                                                         }
 
+                                                        // As in Sign In: drop the previous person's state,
+                                                        // including any impersonation.
+                                                        await action_blocks
+                                                            .clearAppState(context);
                                                         final user =
                                                             await authManager
                                                                 .createAccountWithEmail(
@@ -1461,7 +1464,7 @@ class _LoginPageWidgetState extends State<LoginPageWidget>
                                                             milliseconds: 1000,
                                                           ),
                                                         );
-                                                        if (loggedIn) {
+                                                        if (user != null) {
                                                           await Future.wait([
                                                             Future(() async {
                                                               _model.getAccountsFromSignupResult =

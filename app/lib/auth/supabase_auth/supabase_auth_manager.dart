@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '/auth/auth_manager.dart';
+import '/auth/fresh_sign_in.dart';
 import '/backend/supabase/supabase.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'email_auth.dart';
@@ -122,14 +123,34 @@ class SupabaseAuthManager extends AuthManager with EmailSignInManager {
         () => emailCreateAccountFunc(email, password),
       );
 
+  /// Signs out before a new attempt. The sign out event resets
+  /// [AppStateNotifier.notifyOnAuthChange], which the caller may have turned
+  /// off for the sign in that follows, so put it back.
+  Future<void> _signOutEarlierSession() async {
+    final notifier = AppStateNotifier.instance;
+    final notifyOnAuthChange = notifier.notifyOnAuthChange;
+    try {
+      await signOut();
+    } finally {
+      currentUser = MyEnergySupabaseUser(null);
+      notifier.updateNotifyOnAuthChange(notifyOnAuthChange);
+    }
+  }
+
   /// Tries to sign in or create an account using Supabase Auth.
-  /// Returns the User object if sign in was successful.
+  /// Any earlier session is signed out first. Returns the User object if this
+  /// attempt was successful, otherwise null: callers must test that result and
+  /// not the global [loggedIn].
   Future<BaseAuthUser?> _signInOrCreateAccount(
     BuildContext context,
     Future<User?> Function() signInFunc,
   ) async {
     try {
-      final user = await signInFunc();
+      final user = await freshSignIn<User>(
+        hasSession: () => SupaFlow.client.auth.currentSession != null,
+        signOut: _signOutEarlierSession,
+        signIn: signInFunc,
+      );
       final authUser = user == null ? null : MyEnergySupabaseUser(user);
 
       // Update currentUser here in case user info needs to be used immediately
