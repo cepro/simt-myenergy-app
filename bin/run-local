@@ -6,6 +6,8 @@
 #
 # Optional environment variables:
 #   WEB_PORT              port to serve on (default 8220)
+#   WEB_DEVICE            Flutter device (default chrome, which opens a window and
+#                         stops when it closes); web-server serves any browser
 #   SUPABASE_URI          local Supabase gateway (default http://localhost:8000)
 #   MYENERGY_SERVICE_URI  local myenergy service (default http://localhost:9080)
 #   STACK_ENV_FILE        file holding the local stack's ANON_KEY
@@ -30,6 +32,7 @@ else
   ESCO_CODE=wlce
 fi
 WEB_PORT=${WEB_PORT:-8220}
+WEB_DEVICE=${WEB_DEVICE:-chrome}
 SUPABASE_URI=${SUPABASE_URI:-http://localhost:8000}
 MYENERGY_SERVICE_URI=${MYENERGY_SERVICE_URI:-http://localhost:9080}
 
@@ -62,11 +65,10 @@ echo "  app dir:  $APP_HOME"
 echo ""
 # Bind 127.0.0.1 explicitly and only launch by name: given the name, Flutter
 # binds its first lookup result, which on macOS is ::1.
-flutter run -d chrome \
+flutter run -d "$WEB_DEVICE" \
   --web-hostname 127.0.0.1 \
   --web-port "$WEB_PORT" \
   --web-launch-url "$APP_URL" \
-  --web-browser-flag "--disable-web-security" \
   --dart-define=ENV=$ENV \
   --dart-define=SUPABASE_URI="$SUPABASE_URI" \
   --dart-define=MYENERGY_SERVICE_URI="$MYENERGY_SERVICE_URI" \

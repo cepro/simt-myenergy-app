@@ -63,6 +63,9 @@ The Supabase anon key is read from `ANON_KEY` in `STACK_ENV_FILE` (default
 `../.secrets/myenergy-fork/stack.env`). Without that file the public Supabase
 demo key is used.
 
+`WEB_DEVICE=web-server bin/run-local` serves any browser instead of opening its
+own Chrome window, which stops the server when it closes.
+
 Dev builds refuse any backend address that is not on localhost.
 
 ## Build and Deploy to Fly
