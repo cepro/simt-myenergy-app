@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_energy/config/dev_config.dart';
 import 'package:my_energy/config/local_uri.dart';
@@ -6,6 +8,14 @@ void main() {
   test('dev config defaults to the standard local ports', () {
     expect(DevConfig().supabaseURI, 'http://localhost:8000');
     expect(DevConfig().myenergyServiceURI, 'http://localhost:9080');
+  });
+
+  test('dev config defaults to the Supabase demo anon key', () {
+    final payload = DevConfig().supabaseAnonKey.split('.')[1];
+    final claims = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(payload))));
+    expect(claims['iss'], 'supabase-demo');
+    expect(claims['role'], 'anon');
   });
 
   group('requireLocalUri', () {

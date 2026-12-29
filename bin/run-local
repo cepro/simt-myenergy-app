@@ -8,6 +8,8 @@
 #   WEB_PORT              port to serve on (default 8220)
 #   SUPABASE_URI          local Supabase gateway (default http://localhost:8000)
 #   MYENERGY_SERVICE_URI  local myenergy service (default http://localhost:9080)
+#   STACK_ENV_FILE        file holding the local stack's ANON_KEY
+#                         (default ../.secrets/myenergy-fork/stack.env)
 #
 set -e
 
@@ -31,6 +33,21 @@ WEB_PORT=${WEB_PORT:-8220}
 SUPABASE_URI=${SUPABASE_URI:-http://localhost:8000}
 MYENERGY_SERVICE_URI=${MYENERGY_SERVICE_URI:-http://localhost:9080}
 
+# Take only ANON_KEY from the local stack's settings; never print it.
+STACK_ENV_FILE=${STACK_ENV_FILE:-$THIS_PROJECT/../.secrets/myenergy-fork/stack.env}
+ANON_KEY=
+if [ -f "$STACK_ENV_FILE" ]; then
+  ANON_KEY=`sed -n 's/^ANON_KEY=//p' "$STACK_ENV_FILE"`
+fi
+if [ -n "$ANON_KEY" ]; then
+  ANON_KEY_SOURCE="$STACK_ENV_FILE"
+  set -- --dart-define=SUPABASE_ANON_KEY="$ANON_KEY"
+else
+  # fallback: no local stack settings, so use the demo key built into the dev config
+  ANON_KEY_SOURCE="demo key in dev_config.dart"
+  set --
+fi
+
 # Browsers resolve any *.localhost name to this machine: no /etc/hosts entry.
 APP_URL=http://$ESCO_NAME.localhost:$WEB_PORT/
 
@@ -40,6 +57,7 @@ echo "  esco:     $ESCO_CODE ($ESCO_NAME)"
 echo "  url:      $APP_URL"
 echo "  supabase: $SUPABASE_URI"
 echo "  service:  $MYENERGY_SERVICE_URI"
+echo "  anon key: from $ANON_KEY_SOURCE"
 echo "  app dir:  $APP_HOME"
 echo ""
 # Bind 127.0.0.1 explicitly and only launch by name: given the name, Flutter
@@ -52,5 +70,6 @@ flutter run -d chrome \
   --dart-define=ENV=$ENV \
   --dart-define=SUPABASE_URI="$SUPABASE_URI" \
   --dart-define=MYENERGY_SERVICE_URI="$MYENERGY_SERVICE_URI" \
+  "$@" \
   --dart-define=BUILD_FLUTTER_VERSION=$BUILD_FLUTTER_VERSION \
   --dart-define=GIT_COMMIT=$GIT_COMMIT

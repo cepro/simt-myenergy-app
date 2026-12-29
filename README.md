@@ -59,6 +59,10 @@ addresses with environment variables:
 WEB_PORT=8220 SUPABASE_URI=http://localhost:8221 MYENERGY_SERVICE_URI=http://localhost:8222 bin/run-local
 ```
 
+The Supabase anon key is read from `ANON_KEY` in `STACK_ENV_FILE` (default
+`../.secrets/myenergy-fork/stack.env`). Without that file the public Supabase
+demo key is used.
+
 Dev builds refuse any backend address that is not on localhost.
 
 ## Build and Deploy to Fly
