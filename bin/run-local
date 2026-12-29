@@ -1,8 +1,13 @@
 #!/bin/sh
 #
-# Run web app from the local-stage/.
+# Run the web app locally against local backends (dev config only).
 #
 # Pass 'hmce' to override default 'wlce' esco.
+#
+# Optional environment variables:
+#   WEB_PORT              port to serve on (default 8220)
+#   SUPABASE_URI          local Supabase gateway (default http://localhost:8000)
+#   MYENERGY_SERVICE_URI  local myenergy service (default http://localhost:9080)
 #
 set -e
 
@@ -22,20 +27,30 @@ else
   ESCO_NAME=waterlilies
   ESCO_CODE=wlce
 fi
-ESCO_HOSTNAME=local.$ESCO_NAME.energy
-APP_URL=http://$ESCO_HOSTNAME:4242/
+WEB_PORT=${WEB_PORT:-8220}
+SUPABASE_URI=${SUPABASE_URI:-http://localhost:8000}
+MYENERGY_SERVICE_URI=${MYENERGY_SERVICE_URI:-http://localhost:9080}
+
+# Browsers resolve any *.localhost name to this machine: no /etc/hosts entry.
+APP_URL=http://$ESCO_NAME.localhost:$WEB_PORT/
 
 cd $APP_HOME
 echo ""
-echo "  esco:    $ESCO_CODE ($ESCO_NAME)"
-echo "  url:     $APP_URL"
-echo "  app dir: $APP_HOME"
+echo "  esco:     $ESCO_CODE ($ESCO_NAME)"
+echo "  url:      $APP_URL"
+echo "  supabase: $SUPABASE_URI"
+echo "  service:  $MYENERGY_SERVICE_URI"
+echo "  app dir:  $APP_HOME"
 echo ""
+# Bind 127.0.0.1 explicitly and only launch by name: given the name, Flutter
+# binds its first lookup result, which on macOS is ::1.
 flutter run -d chrome \
-  --web-hostname $ESCO_HOSTNAME \
-  --web-port 4242 \
+  --web-hostname 127.0.0.1 \
+  --web-port "$WEB_PORT" \
+  --web-launch-url "$APP_URL" \
   --web-browser-flag "--disable-web-security" \
   --dart-define=ENV=$ENV \
+  --dart-define=SUPABASE_URI="$SUPABASE_URI" \
+  --dart-define=MYENERGY_SERVICE_URI="$MYENERGY_SERVICE_URI" \
   --dart-define=BUILD_FLUTTER_VERSION=$BUILD_FLUTTER_VERSION \
   --dart-define=GIT_COMMIT=$GIT_COMMIT
-  

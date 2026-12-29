@@ -47,17 +47,19 @@ bin/install-hooks
 
 ## Run Locally
 
-Add the following to /etc/hosts:
-```
-127.0.0.1 local.waterlilies.energy
-127.0.0.1 local.hazelmead.energy
-```
-
-Run:
 ```sh
-bin/build-local
 bin/run-local [hmce]
 ```
+
+This serves http://waterlilies.localhost:8220 (or http://hazelmead.localhost:8220).
+No `/etc/hosts` entry is needed. Override the port or the local backend
+addresses with environment variables:
+
+```sh
+WEB_PORT=8220 SUPABASE_URI=http://localhost:8221 MYENERGY_SERVICE_URI=http://localhost:8222 bin/run-local
+```
+
+Dev builds refuse any backend address that is not on localhost.
 
 ## Build and Deploy to Fly
 
