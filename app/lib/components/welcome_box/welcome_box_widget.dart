@@ -122,7 +122,9 @@ class _WelcomeBoxWidgetState extends State<WelcomeBoxWidget> {
                                         EscoCodeEnum.hmce) {
                                       return 'https://drive.google.com/file/d/1X1GTWb9_uS4w8O4TCfCZ7BPboC9_6MoB/view';
                                     } else {
-                                      return 'https://cepro.energy';
+                                      // fallback: the web address matches no
+                                      // community we know, so there is no brief
+                                      return 'https://simtricity.ai/';
                                     }
                                   }());
                                 },

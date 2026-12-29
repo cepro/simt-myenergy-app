@@ -1,5 +1,6 @@
 
 import 'package:intl/intl.dart';
+import '/config/support_email.dart';
 import '/backend/schema/structs/index.dart';
 import '/backend/schema/enums/enums.dart';
 
@@ -129,15 +130,10 @@ bool escoInEscosList(
   return escos.any((e) => e.code == esco);
 }
 
-String supportEmail(EscoCodeEnum esco) {
-  if (esco == EscoCodeEnum.wlce) {
-    return 'hello@waterlilies.energy';
-  } else if (esco == EscoCodeEnum.hmce) {
-    return 'hello@hazelmead.energy';
-  } else {
-    return 'hello@cepro.energy';
-  }
-}
+String supportEmail(EscoCodeEnum esco) => supportEmailFor(esco);
+
+String registrationFailureMessage(EscoCodeEnum esco) =>
+    registrationFailureMessageFor(esco);
 
 String newLineChar() {
   return "\n";
