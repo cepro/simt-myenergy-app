@@ -10,8 +10,10 @@
 #                         stops when it closes); web-server serves any browser
 #   WEB_MODE              debug (default, hot reload) or release (no debugger; use
 #                         it for a server left running for someone else)
-#   SUPABASE_URI          local Supabase gateway (default http://localhost:8000)
-#   MYENERGY_SERVICE_URI  local myenergy service (default http://localhost:9080)
+#   SUPABASE_URI          local Supabase gateway (default http://localhost:8221 when
+#                         STACK_ENV_FILE exists, otherwise http://localhost:8000)
+#   MYENERGY_SERVICE_URI  local myenergy service (default http://localhost:8222 when
+#                         STACK_ENV_FILE exists, otherwise http://localhost:9080)
 #   STACK_ENV_FILE        file holding the local stack's ANON_KEY
 #                         (default ../.secrets/myenergy-fork/stack.env)
 #
@@ -36,13 +38,16 @@ fi
 WEB_PORT=${WEB_PORT:-8220}
 WEB_DEVICE=${WEB_DEVICE:-chrome}
 WEB_MODE=${WEB_MODE:-debug}
-SUPABASE_URI=${SUPABASE_URI:-http://localhost:8000}
-MYENERGY_SERVICE_URI=${MYENERGY_SERVICE_URI:-http://localhost:9080}
 
 # Take only ANON_KEY from the local stack's settings; never print it.
 STACK_ENV_FILE=${STACK_ENV_FILE:-$THIS_PROJECT/../.secrets/myenergy-fork/stack.env}
 ANON_KEY=
+DEFAULT_SUPABASE_URI=http://localhost:8000
+DEFAULT_SERVICE_URI=http://localhost:9080
 if [ -f "$STACK_ENV_FILE" ]; then
+  # That stack serves on its own ports.
+  DEFAULT_SUPABASE_URI=http://localhost:8221
+  DEFAULT_SERVICE_URI=http://localhost:8222
   ANON_KEY=`sed -n 's/^ANON_KEY=//p' "$STACK_ENV_FILE"`
 fi
 if [ -n "$ANON_KEY" ]; then
@@ -53,6 +58,9 @@ else
   ANON_KEY_SOURCE="demo key in dev_config.dart"
   set --
 fi
+
+SUPABASE_URI=${SUPABASE_URI:-$DEFAULT_SUPABASE_URI}
+MYENERGY_SERVICE_URI=${MYENERGY_SERVICE_URI:-$DEFAULT_SERVICE_URI}
 
 # Browsers resolve any *.localhost name to this machine: no /etc/hosts entry.
 APP_URL=http://$ESCO_NAME.localhost:$WEB_PORT/

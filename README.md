@@ -61,7 +61,8 @@ WEB_PORT=8220 SUPABASE_URI=http://localhost:8221 MYENERGY_SERVICE_URI=http://loc
 
 The Supabase anon key is read from `ANON_KEY` in `STACK_ENV_FILE` (default
 `../.secrets/myenergy-fork/stack.env`). Without that file the public Supabase
-demo key is used.
+demo key is used. When it exists, the addresses default to that stack's ports,
+8221 and 8222; otherwise to 8000 and 9080.
 
 `WEB_DEVICE=web-server bin/run-local` serves any browser instead of opening its
 own Chrome window, which stops the server when it closes. Add
