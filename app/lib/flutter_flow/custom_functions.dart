@@ -2,6 +2,7 @@
 import 'package:intl/intl.dart';
 import '/backend/schema/structs/index.dart';
 import '/backend/schema/enums/enums.dart';
+import '/config/esco_hostname.dart';
 
 bool isJwtExpired(String wwwAuthenticateHeader) {
   return wwwAuthenticateHeader.contains('Jwt expired');
@@ -77,24 +78,8 @@ ContractTermsStruct? getTermsById(
   return terms;
 }
 
-EscoCodeEnum hostnameToEscoCode(String? hostname) {
-  if (hostname == null) return EscoCodeEnum.unknown;
-
-  if (hostname.endsWith('.waterlilies.energy')) {
-    return EscoCodeEnum.wlce;
-  }
-
-  if (hostname.endsWith('.hazelmead.energy')) {
-    return EscoCodeEnum.hmce;
-  }
-
-  // local testing from bin/run-local default to wlce:
-  if (hostname == '0.0.0.0') {
-    return EscoCodeEnum.wlce;
-  }
-
-  return EscoCodeEnum.unknown;
-}
+EscoCodeEnum hostnameToEscoCode(String? hostname) =>
+    escoCodeFromHostname(hostname);
 
 List<AccountStruct> getAccountsByPropertyId(
   List<AccountStruct> accounts,

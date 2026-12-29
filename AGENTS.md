@@ -23,7 +23,7 @@ The project uses a custom build system with shell scripts in the `bin/` director
 
 ### Local Development
 ```bash
-bin/run-local [hmce]  # runs on local.waterlilies.energy:4242 or local.hazelmead.energy:4242
+bin/run-local [hmce]  # runs on waterlilies.localhost:8220 or hazelmead.localhost:8220
 ```
 
 ### Sentry Source Maps
@@ -73,7 +73,7 @@ The codebase originated as a FlutterFlow export and is now maintained directly b
 - Supabase authentication with email/password
 - JWT token handling for API calls
 - Real-time subscriptions for live data updates
-- Local development uses localhost:8000 Supabase instance
+- Local development uses the Supabase gateway on localhost:8000 and the myenergy service on localhost:9080 by default; override with `SUPABASE_URI` / `MYENERGY_SERVICE_URI` (localhost only) and `WEB_PORT` when running `bin/run-local`
 
 ## Development Workflow
 

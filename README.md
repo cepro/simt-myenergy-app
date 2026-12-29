@@ -47,17 +47,29 @@ bin/install-hooks
 
 ## Run Locally
 
-Add the following to /etc/hosts:
-```
-127.0.0.1 local.waterlilies.energy
-127.0.0.1 local.hazelmead.energy
-```
-
-Run:
 ```sh
-bin/build-local
 bin/run-local [hmce]
 ```
+
+This serves http://waterlilies.localhost:8220 (or http://hazelmead.localhost:8220).
+No `/etc/hosts` entry is needed. Override the port or the local backend
+addresses with environment variables:
+
+```sh
+WEB_PORT=8220 SUPABASE_URI=http://localhost:8221 MYENERGY_SERVICE_URI=http://localhost:8222 bin/run-local
+```
+
+The Supabase anon key is read from `ANON_KEY` in `STACK_ENV_FILE` (default
+`../.secrets/myenergy-fork/stack.env`). Without that file the public Supabase
+demo key is used. When it exists, the addresses default to that stack's ports,
+8221 and 8222; otherwise to 8000 and 9080.
+
+`WEB_DEVICE=web-server bin/run-local` serves any browser instead of opening its
+own Chrome window, which stops the server when it closes. Add
+`WEB_MODE=release` when leaving it running for someone else: a debug server
+relies on a debugger connection and has been seen to serve a blank page.
+
+Dev builds refuse any backend address that is not on localhost.
 
 ## Build and Deploy to Fly
 
