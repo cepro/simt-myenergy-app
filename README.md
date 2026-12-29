@@ -64,7 +64,9 @@ The Supabase anon key is read from `ANON_KEY` in `STACK_ENV_FILE` (default
 demo key is used.
 
 `WEB_DEVICE=web-server bin/run-local` serves any browser instead of opening its
-own Chrome window, which stops the server when it closes.
+own Chrome window, which stops the server when it closes. Add
+`WEB_MODE=release` when leaving it running for someone else: a debug server
+relies on a debugger connection and has been seen to serve a blank page.
 
 Dev builds refuse any backend address that is not on localhost.
 
